@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>FarmSense V1.0 - Smart Poultry</title>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- CHART JS ZOOM PLUGIN -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<!-- HAMMER JS -->
+<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+
+<!-- ICON -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Arial', sans-serif;
+  }
+
+  body {
+    background: #050816;
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+
+  /* LOGIN PAGE */
+  #loginPage {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #050816, #120b2e, #001d3d, #001233);
+  }
+
+  .login-box {
+    width: 360px;
+    padding: 35px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,255,255,0.2);
+    box-shadow: 0 0 25px #00ffff55, 0 0 40px #8b5cf655;
+    text-align: center;
+  }
+
+  .logo {
+    width: 120px;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 10px cyan);
+  }
+
+  .login-box h1 {
+    color: #00ffff;
+    margin-bottom: 10px;
+  }
+
+  .login-box p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+  }
+
+  .login-box input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 15px;
+    background: #111827;
+    color: white;
+    outline: none;
+    border: 1px solid #00ffff33;
+  }
+
+  .login-box input:focus {
+    border: 1px solid cyan;
+    box-shadow: 0 0 10px cyan;
+  }
+
+  .login-box button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(90deg, #00ffff, #8b5cf6);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  .login-box button:hover {
+    transform: scale(1.02);
+  }
+
+  /* DASHBOARD */
+  #dashboard {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    background: #0b1120;
+    border-bottom: 1px solid rgba(0,255,255,0.2);
+    box-shadow: 0 0 15px #00ffff22;
+    flex-shrink: 0;
+  }
+
+  .header-btn {
+    width: 45px;
+    height: 45px;
+    border: none;
+    border-radius: 14px;
+    background: #111827;
+    color: #00ffff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .header-btn:hover {
+    box-shadow: 0 0 12px cyan;
+  }
+
+  .time-box {
+    text-align: center;
+  }
+
+  .time-box h3 {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .time-box h1 {
+    font-size: 20px;
+    color: #00ffff;
+  }
+
+  /* MAIN SCROLL AREA */
+  .main {
+    flex: 1;
+    width: 100%;
+    overflow-y: auto;
+    position: relative;
+    padding: 16px;
+  }
+
+  /* MENU GRID */
+  #menuGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .card {
+    background: #111827;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 12px;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid rgba(0,255,255,0.1);
+    box-shadow: 0 0 20px rgba(0,255,255,0.08), 0 0 20px rgba(139,92,246,0.08);
+  }
+
+  .card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 18px cyan, 0 0 22px #8b5cf6;
+  }
+
+  .card i {
+    font-size: 45px;
+    margin-bottom: 12px;
+    color: #00ffff;
+  }
+
+  .card h3 {
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* PANEL */
+  .panel {
+    display: none;
+    width: 100%;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px);}
+    to { opacity: 1; transform: translateY(0);}
+  }
+
+  .sensor-value {
+    font-size: 52px;
+    text-align: center;
+    margin-top: 30px;
+    font-weight: bold;
+    background: linear-gradient(135deg, #00ffff, #a855f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .status {
+    text-align: center;
+    font-size: 24px;
+    margin-top: 16px;
+    font-weight: bold;
+  }
+
+  .notif {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 18px;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 40px;
+    display: inline-block;
+    width: auto;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* BAR MONITOR */
+  .monitor-bar {
+    width: 100%;
+    height: 28px;
+    background: #1e293b;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .monitor-fill {
+    height: 100%;
+    width: 0%;
+    transition: 0.4s;
+  }
+
+  /* BUTTONS */
+  .manual-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 28px;
+    background: linear-gradient(90deg, #00ffff, #8b5cf6);
+    color: #0f172a;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  .red {
+    background: linear-gradient(90deg, #ff3b6f, #dc2626);
+    color: white;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed;
+    left: -300px;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    background: #020617e6;
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    transition: 0.3s;
+    padding: 25px;
+    box-shadow: 0 0 35px cyan;
+    border-right: 1px solid cyan;
+  }
+
+  #sidebar.active {
+    left: 0;
+  }
+
+  #sidebar h2 {
+    color: #00ffff;
+    margin-bottom: 25px;
+    font-size: 22px;
+  }
+
+  #sidebar button {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 20px;
+    background: #111827;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 15px;
+  }
+
+  #sidebar button:hover {
+    box-shadow: 0 0 12px cyan;
+    background: #1e293b;
+  }
+
+  /* TABLE */
+  .table-wrapper {
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 24px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #0f172a;
+    border-radius: 20px;
+  }
+
+  th, td {
+    border: 1px solid #1e293b;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  th {
+    background: #111827;
+    color: #00ffff;
+  }
+
+  /* GRAFIK */
+  .chart-container {
+    background: #0b1120;
+    border-radius: 28px;
+    padding: 12px;
+    margin-top: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    border: 1px solid rgba(0,255,255,0.2);
+    position: relative;
+  }
+
+  .chart-container canvas {
+    max-height: 220px;
+    width: 100% !important;
+    background: #0f172a;
+    border-radius: 20px;
+  }
+
+  .grafik-title {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #90e0ef;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .zoom-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .zoom-btn {
+    background: #1e293b;
+    border: 1px solid #00ffff55;
+    color: #00ffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  .zoom-btn:hover {
+    background: #00ffff22;
+    border-color: #00ffff;
+    transform: scale(1.02);
+  }
+
+  .zoom-btn:active {
+    transform: scale(0.98);
+  }
+
+  .info-text {
+    font-size: 11px;
+    text-align: center;
+    margin-top: 12px;
+    color: #64748b;
+  }
+
+  /* Status Koneksi */
+  .connection-status {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    background: #1e293b;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .status-dot.online {
+    background: #00ff00;
+    box-shadow: 0 0 5px #00ff00;
+  }
+
+  .status-dot.offline {
+    background: #ff4444;
+    box-shadow: 0 0 5px #ff4444;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 550px) {
+    .card i { font-size: 36px; }
+    .card h3 { font-size: 14px; }
+    .sensor-value { font-size: 40px; }
+    .status { font-size: 20px; }
+    .zoom-btn { padding: 4px 10px; font-size: 10px; }
+    .grafik-title { flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/1864/1864470.png" class="logo">
+    <h1>FarmSense V1.0</h1>
+    <p>Smart Poultry Monitoring System</p>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="loginUser()">LOGIN</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <h2>⚡ FarmSense Menu</h2>
+    <button onclick="openPanel('logPanel'); toggleSidebar();"><i class="fa-regular fa-clock"></i> 📋 Log Data</button>
+    <button onclick="downloadExcel(); toggleSidebar();"><i class="fa-regular fa-file-excel"></i> 📥 Download Excel</button>
+    <button onclick="resetLog(); toggleSidebar();"><i class="fa-regular fa-trash-can"></i> 🗑 Reset Data</button>
+    <button onclick="logout();"><i class="fa-solid fa-arrow-right-from-bracket"></i> 🚪 Logout</button>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <button class="header-btn" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="time-box">
+      <h3 id="tanggal"></h3>
+      <h1 id="jam"></h1>
+    </div>
+    <button class="header-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="main" id="mainArea">
+    <!-- MENU GRID -->
+    <div id="menuGrid">
+      <div class="card" onclick="openPanel('suhuPanel')"><i class="fa-solid fa-temperature-high"></i><h3>Monitoring Suhu</h3></div>
+      <div class="card" onclick="openPanel('gasPanel')"><i class="fa-solid fa-smog"></i><h3>Monitoring Gas</h3></div>
+      <div class="card" onclick="openPanel('pakanPanel')"><i class="fa-solid fa-drumstick-bite"></i><h3>Volume Pakan</h3></div>
+      <div class="card" onclick="openPanel('manualPanel')"><i class="fa-solid fa-user"></i><h3>Pakan Manual</h3></div>
+      <div class="card" onclick="openPanel('grafikPanel')"><i class="fa-solid fa-chart-line"></i><h3>Grafik Monitoring</h3></div>
+    </div>
+
+    <!-- PANEL SUHU -->
+    <div class="panel" id="suhuPanel">
+      <h2>🌡 Monitoring Suhu</h2>
+      <div class="sensor-value" id="suhuValue">0°C</div>
+      <div class="monitor-bar"><div class="monitor-fill" id="suhuBar"></div></div>
+      <div class="status" id="suhuStatus">NORMAL</div>
+      <div class="notif" id="suhuNotif"></div>
+    </div>
+
+    <!-- PANEL GAS -->
+    <div class="panel" id="gasPanel">
+      <h2>💨 Monitoring Gas</h2>
+      <div class="sensor-value" id="gasValue">0 PPM</div>
+      <div class="monitor-bar"><div class="monitor-fill" id="gasBar"></div></div>
+      <div class="status" id="gasStatus">AMAN</div>
+      <div class="notif" id="gasNotif"></div>
+    </div>
+
+    <!-- PANEL PAKAN -->
+    <div class="panel" id="pakanPanel">
+      <h2>🍚 Volume Pakan</h2>
+      <div class="sensor-value" id="pakanValue">0%</div>
+      <div class="monitor-bar"><div class="monitor-fill" id="progressBar"></div></div>
+      <div class="status" id="pakanStatus"></div>
+    </div>
+
+    <!-- PANEL MANUAL -->
+    <div class="panel" id="manualPanel">
+      <h2>👤 Pakan Manual</h2>
+      <div style="background:#0f172a; border-radius: 30px; padding: 12px; text-align:center; margin: 20px 0;">
+        <span id="manualModeStatus" style="color:#facc15;">⚙️ Mode Manual: MATI</span>
+      </div>
+      <button class="manual-btn" id="btnManualOn" onclick="manualOn()">🔘 MODE MANUAL AKTIF</button>
+      <button class="manual-btn" id="btnFeedNow" onclick="feedNow()">🍽️ BERI PAKAN (MANUAL)</button>
+      <button class="manual-btn red" id="btnManualOff" onclick="manualOff()">⛔ MODE MANUAL MATI</button>
+      <p style="font-size: 13px; margin-top: 16px; text-align:center; color:#94a3b8;">*Mode manual aktif baru bisa memberi pakan. Jika mati, sistem otomatis berjalan.</p>
+    </div>
+
+    <!-- GRAFIK PANEL -->
+    <div class="panel" id="grafikPanel">
+      <h2>📈 Grafik Monitoring</h2>
+      <div class="chart-container">
+        <div class="grafik-title">
+          <span><i class="fa-solid fa-chart-line" style="color:#ff3333;"></i> Suhu (°C) - 30 Data Point</span>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn('suhu')">➕ Zoom In</button>
+            <button class="zoom-btn" onclick="zoomOut('suhu')">➖ Zoom Out</button>
+            <button class="zoom-btn" onclick="resetZoom('suhu')">⟳ Reset</button>
+          </div>
+        </div>
+        <canvas id="chartSuhu"></canvas>
+      </div>
+      <div class="chart-container">
+        <div class="grafik-title">
+          <span><i class="fa-solid fa-smog" style="color:#00ccff;"></i> Gas (PPM) - 30 Data Point</span>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn('gas')">➕ Zoom In</button>
+            <button class="zoom-btn" onclick="zoomOut('gas')">➖ Zoom Out</button>
+            <button class="zoom-btn" onclick="resetZoom('gas')">⟳ Reset</button>
+          </div>
+        </div>
+        <canvas id="chartGas"></canvas>
+      </div>
+      <div class="chart-container">
+        <div class="grafik-title">
+          <span><i class="fa-solid fa-drumstick-bite" style="color:#ffdd00;"></i> Pakan (%) - 30 Data Point</span>
+          <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn('pakan')">➕ Zoom In</button>
+            <button class="zoom-btn" onclick="zoomOut('pakan')">➖ Zoom Out</button>
+            <button class="zoom-btn" onclick="resetZoom('pakan')">⟳ Reset</button>
+          </div>
+        </div>
+        <canvas id="chartPakan"></canvas>
+      </div>
+      <div class="info-text">💡 Gunakan pinch (jari) atau tombol untuk zoom | Menyimpan 30 titik data terakhir</div>
+    </div>
+
+    <!-- LOG PANEL -->
+    <div class="panel" id="logPanel">
+      <h2>📋 Log Data Historis</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Waktu</th><th>Suhu</th><th>Gas</th><th>Pakan</th></tr></thead>
+          <tbody id="logTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Status Koneksi -->
+  <div class="connection-status" id="connStatus">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Menyambung...</span>
+  </div>
+</div>
+
+<script>
+window.onload = function () {
+  // FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyD1GieRCmR9ETn4LE14Z-5Hmi9m9ZhAZng",
+    authDomain: "farmsenseprov1.firebaseapp.com",
+    databaseURL: "https://farmsenseprov1-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "farmsenseprov1",
+    storageBucket: "farmsenseprov1.firebasestorage.app",
+    messagingSenderId: "298482890376",
+    appId: "1:298482890376:web:98c9d561f8367f656f913d"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  // ==================== STATUS KONEKSI ====================
+  function updateConnectionStatus(connected) {
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    if (connected) {
+      dot.className = 'status-dot online';
+      text.innerHTML = 'Firebase Online';
+    } else {
+      dot.className = 'status-dot offline';
+      text.innerHTML = 'Firebase Offline';
+    }
+  }
+  
+  // Monitor koneksi Firebase
+  db.ref('.info/connected').on('value', (snap) => {
+    updateConnectionStatus(snap.val() === true);
+    if (snap.val() === true) {
+      console.log('✅ Firebase Terhubung');
+      // Refresh data manual mode saat koneksi pulih
+      setTimeout(() => {
+        db.ref("farmSense/manualMode").once("value", (snap) => {
+          updateManualModeUI(snap.val() === true);
+        });
+      }, 500);
+    } else {
+      console.log('❌ Firebase Terputus');
+    }
+  });
+
+  // ==================== DATA STORAGE ====================
+  const MAX_DATA_POINTS = 30;
+  
+  let suhuLabels = [];
+  let suhuValues = [];
+  let gasLabels = [];
+  let gasValues = [];
+  let pakanLabels = [];
+  let pakanValues = [];
+
+  // ==================== CHARTS ====================
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { labels: { color: '#cbd5e6', font: { size: 11 } } },
+      tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#ddd' },
+      zoom: {
+        zoom: {
+          wheel: { enabled: true, modifierKey: 'ctrl' },
+          pinch: { enabled: true },
+          mode: 'x',
+          speed: 0.1,
+        },
+        pan: { enabled: true, mode: 'x', speed: 0.1 },
+        limits: { x: { minRange: 3, maxRange: MAX_DATA_POINTS } }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#94a3b8', maxRotation: 45, autoSkip: true, maxTicksLimit: 6 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+    }
+  };
+
+  const chartSuhu = new Chart(document.getElementById("chartSuhu"), {
+    type: "line",
+    data: { labels: suhuLabels, datasets: [{ label: "Suhu (°C)", data: suhuValues, borderColor: "#ff3333", backgroundColor: "rgba(255,51,51,0.1)", borderWidth: 2.5, tension: 0.2, fill: true, pointBackgroundColor: "#ff3333", pointBorderColor: "#ffffff", pointRadius: 3, pointHoverRadius: 5 }] },
+    options: chartOptions
+  });
+  
+  const chartGas = new Chart(document.getElementById("chartGas"), {
+    type: "line",
+    data: { labels: gasLabels, datasets: [{ label: "Gas (PPM)", data: gasValues, borderColor: "#00ccff", backgroundColor: "rgba(0,204,255,0.1)", borderWidth: 2.5, tension: 0.2, fill: true, pointBackgroundColor: "#00ccff", pointBorderColor: "#ffffff", pointRadius: 3, pointHoverRadius: 5 }] },
+    options: chartOptions
+  });
+  
+  const chartPakan = new Chart(document.getElementById("chartPakan"), {
+    type: "line",
+    data: { labels: pakanLabels, datasets: [{ label: "Pakan (%)", data: pakanValues, borderColor: "#ffdd00", backgroundColor: "rgba(255,221,0,0.1)", borderWidth: 2.5, tension: 0.2, fill: true, pointBackgroundColor: "#ffdd00", pointBorderColor: "#1e293b", pointRadius: 3, pointHoverRadius: 5 }] },
+    options: chartOptions
+  });
+
+  function updateChart(chart, newLabel, newValue, labelsArray, valuesArray) {
+    labelsArray.push(newLabel);
+    valuesArray.push(newValue);
+    if (labelsArray.length > MAX_DATA_POINTS) {
+      labelsArray.shift();
+      valuesArray.shift();
+    }
+    chart.data.labels = [...labelsArray];
+    chart.data.datasets[0].data = [...valuesArray];
+    chart.update('none');
+  }
+
+  // ==================== ZOOM FUNCTIONS ====================
+  window.zoomIn = function(chartName) {
+    let chart;
+    if (chartName === 'suhu') chart = chartSuhu;
+    else if (chartName === 'gas') chart = chartGas;
+    else chart = chartPakan;
+    if (chart && chart.options.plugins.zoom) chart.zoom(1.2);
+  };
+  
+  window.zoomOut = function(chartName) {
+    let chart;
+    if (chartName === 'suhu') chart = chartSuhu;
+    else if (chartName === 'gas') chart = chartGas;
+    else chart = chartPakan;
+    if (chart && chart.options.plugins.zoom) chart.zoom(0.8);
+  };
+  
+  window.resetZoom = function(chartName) {
+    let chart;
+    if (chartName === 'suhu') chart = chartSuhu;
+    else if (chartName === 'gas') chart = chartGas;
+    else chart = chartPakan;
+    if (chart && chart.resetZoom) chart.resetZoom();
+  };
+
+  // ==================== MANUAL MODE (DIREVISI UNTUK HP) ====================
+  let isManualModeActive = false;
+  let isUpdatingMode = false;  // Mencegah spam klik
+
+  function updateManualModeUI(manualStatus) {
+    isManualModeActive = manualStatus;
+    const modeSpan = document.getElementById("manualModeStatus");
+    if (modeSpan) {
+      if (manualStatus) {
+        modeSpan.innerHTML = "🔴 Mode Manual: AKTIF (Otomatis OFF)";
+        modeSpan.style.color = "#ff8c8c";
+      } else {
+        modeSpan.innerHTML = "🟢 Mode Manual: MATI (Otomatis ON)";
+        modeSpan.style.color = "#a3e635";
+      }
+    }
+    const feedBtn = document.getElementById("btnFeedNow");
+    if (feedBtn) {
+      feedBtn.style.opacity = manualStatus ? "1" : "0.6";
+    }
+    console.log("Mode Manual status updated:", manualStatus ? "AKTIF" : "MATI");
+  }
+
+  // Listener dengan retry mechanism
+  let manualModeListener = null;
+  
+  function setupManualModeListener() {
+    if (manualModeListener) {
+      manualModeListener.off(); // Hapus listener lama jika ada
+    }
+    
+    manualModeListener = db.ref("farmSense/manualMode");
+    manualModeListener.on("value", (snap) => {
+      const modeValue = snap.val();
+      const isActive = (modeValue === true);
+      console.log("Firebase manualMode value received:", modeValue, "-> aktif:", isActive);
+      updateManualModeUI(isActive);
+    }, (error) => {
+      console.error("Listener error:", error);
+      // Retry setelah 3 detik
+      setTimeout(setupManualModeListener, 3000);
+    });
+  }
+
+  window.manualOn = function () {
+    if (isUpdatingMode) {
+      alert("Tunggu sebentar, sedang memproses...");
+      return;
+    }
+    isUpdatingMode = true;
+    console.log("Mengaktifkan Mode Manual...");
+    
+    // Gunakan set dengan callback untuk memastikan berhasil
+    db.ref("farmSense/manualMode").set(true)
+      .then(() => {
+        console.log("Mode Manual AKTIF berhasil disimpan ke Firebase");
+        alert("✅ Mode Manual AKTIF. Sistem otomatis pakan dimatikan.");
+        // Verifikasi dengan membaca ulang
+        db.ref("farmSense/manualMode").once("value").then((snap) => {
+          console.log("Verifikasi mode manual:", snap.val());
+          updateManualModeUI(snap.val() === true);
+        });
+      })
+      .catch((err) => {
+        console.error("Gagal mengaktifkan mode manual:", err);
+        alert("❌ Gagal mengaktifkan Mode Manual. Periksa koneksi internet.");
+      })
+      .finally(() => {
+        setTimeout(() => { isUpdatingMode = false; }, 1000);
+      });
+  };
+
+  window.manualOff = function () {
+    if (isUpdatingMode) {
+      alert("Tunggu sebentar, sedang memproses...");
+      return;
+    }
+    isUpdatingMode = true;
+    console.log("Menonaktifkan Mode Manual...");
+    
+    db.ref("farmSense/manualMode").set(false)
+      .then(() => {
+        console.log("Mode Manual MATI berhasil disimpan ke Firebase");
+        alert("✅ Mode Manual MATI. Sistem pakan kembali ke mode OTOMATIS.");
+        db.ref("farmSense/manualMode").once("value").then((snap) => {
+          console.log("Verifikasi mode manual:", snap.val());
+          updateManualModeUI(snap.val() === true);
+        });
+      })
+      .catch((err) => {
+        console.error("Gagal menonaktifkan mode manual:", err);
+        alert("❌ Gagal menonaktifkan Mode Manual. Periksa koneksi internet.");
+      })
+      .finally(() => {
+        setTimeout(() => { isUpdatingMode = false; }, 1000);
+      });
+  };
+
+  window.feedNow = function () {
+    if (!isManualModeActive) {
+      alert("❌ Gagal! Mode Manual tidak aktif. Aktifkan Mode Manual terlebih dahulu.");
+      return;
+    }
+    
+    console.log("Memberi pakan manual...");
+    db.ref("farmSense/manualFeed").set(true)
+      .then(() => {
+        console.log("Manual feed signal sent");
+        setTimeout(() => {
+          db.ref("farmSense/manualFeed").set(false);
+          console.log("Manual feed signal reset");
+        }, 1000);
+        alert("✅ Pakan manual diberikan.");
+      })
+      .catch((err) => {
+        console.error("Gagal memberi pakan:", err);
+        alert("❌ Gagal memberi pakan. Periksa koneksi.");
+      });
+  };
+
+  // ==================== LOGIN ====================
+  window.loginUser = function () {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    auth.signInWithEmailAndPassword(email, password)
+      .then(() => {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "flex";
+        loadData();
+        setupManualModeListener(); // Setup listener setelah login
+      })
+      .catch(err => alert("Login gagal: " + err.message));
+  };
+
+  // ==================== LOAD DATA SENSOR ====================
+  function loadData() {
+    db.ref("farmSense/sensor").on("value", (snap) => {
+      const d = snap.val();
+      if (!d) return;
+
+      document.getElementById("suhuValue").innerHTML = d.suhu + "°C";
+      document.getElementById("gasValue").innerHTML = d.gas + " PPM";
+      document.getElementById("pakanValue").innerHTML = d.pakan + "%";
+
+      const suhuBar = document.getElementById("suhuBar");
+      const gasBar = document.getElementById("gasBar");
+      const progressBar = document.getElementById("progressBar");
+
+      let suhuPercent = Math.min(100, d.suhu * 2.5);
+      suhuBar.style.width = suhuPercent + "%";
+      gasBar.style.width = Math.min(100, d.gas * 5) + "%";
+      progressBar.style.width = d.pakan + "%";
+
+      // Status Suhu
+      if (d.suhu < 26) {
+        suhuBar.style.background = "linear-gradient(90deg,#2563eb,#38bdf8)";
+        document.getElementById("suhuStatus").innerHTML = "SANGAT DINGIN";
+        document.getElementById("suhuNotif").innerHTML = "💡 Lampu Pijar ON";
+      } else if (d.suhu < 30) {
+        suhuBar.style.background = "linear-gradient(90deg,#00c6ff,#0072ff)";
+        document.getElementById("suhuStatus").innerHTML = "DINGIN";
+        document.getElementById("suhuNotif").innerHTML = "💡 Lampu Pijar ON";
+      } else if (d.suhu <= 33) {
+        suhuBar.style.background = "linear-gradient(90deg,#00ff99,#00cc66)";
+        document.getElementById("suhuStatus").innerHTML = "NORMAL";
+        document.getElementById("suhuNotif").innerHTML = "";
+      } else if (d.suhu <= 36) {
+        suhuBar.style.background = "linear-gradient(90deg,#ffb703,#fb8500)";
+        document.getElementById("suhuStatus").innerHTML = "PANAS";
+        document.getElementById("suhuNotif").innerHTML = "🌀 Kipas ON";
+      } else {
+        suhuBar.style.background = "linear-gradient(90deg,#ff004c,#ff0000)";
+        document.getElementById("suhuStatus").innerHTML = "SANGAT PANAS";
+        document.getElementById("suhuNotif").innerHTML = "🌀 Kipas ON";
+      }
+
+      // Status Gas
+      if (d.gas < 10) {
+        gasBar.style.background = "linear-gradient(90deg,#00ffff,#0077ff)";
+        document.getElementById("gasStatus").innerHTML = "AMAN";
+        document.getElementById("gasNotif").innerHTML = "";
+      } else if (d.gas < 20) {
+        gasBar.style.background = "linear-gradient(90deg,#facc15,#eab308)";
+        document.getElementById("gasStatus").innerHTML = "HATI-HATI";
+        document.getElementById("gasNotif").innerHTML = "⚠ Periksa kandang";
+      } else {
+        gasBar.style.background = "linear-gradient(90deg,#ff004c,#ff0000)";
+        document.getElementById("gasStatus").innerHTML = "BERBAHAYA";
+        document.getElementById("gasNotif").innerHTML = "🌀 Kipas ON<br>Segera cek kandang";
+      }
+
+      // Status Pakan
+      if (d.pakan > 55) {
+        document.getElementById("pakanStatus").innerHTML = "PAKAN PENUH";
+        progressBar.style.background = "linear-gradient(90deg,#00ff99,#00cc66)";
+      } else if (d.pakan > 30) {
+        document.getElementById("pakanStatus").innerHTML = "PAKAN HAMPIR HABIS";
+        progressBar.style.background = "linear-gradient(90deg,#facc15,#eab308)";
+      } else {
+        document.getElementById("pakanStatus").innerHTML = "SEGERA ISI PAKAN";
+        progressBar.style.background = "linear-gradient(90deg,#ff004c,#ff0000)";
+      }
+
+      const nowTime = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+      
+      updateChart(chartSuhu, nowTime, d.suhu, suhuLabels, suhuValues);
+      updateChart(chartGas, nowTime, d.gas, gasLabels, gasValues);
+      updateChart(chartPakan, nowTime, d.pakan, pakanLabels, pakanValues);
+    });
+  }
+
+  // ==================== LOG DATA (5 DETIK) ====================
+  setInterval(() => {
+    db.ref("farmSense/sensor").once("value", (snap) => {
+      const d = snap.val();
+      if (!d) return;
+      const now = new Date().toLocaleTimeString();
+      const row = `<tr><td>${now}</td><td>${d.suhu}°C</td><td>${d.gas} PPM</td><td>${d.pakan}%</td></tr>`;
+      const logBody = document.getElementById("logTable");
+      logBody.innerHTML = row + logBody.innerHTML;
+      if (logBody.children.length > 50) {
+        while (logBody.children.length > 50) logBody.removeChild(logBody.lastChild);
+      }
+    });
+  }, 5000);
+
+  // ==================== NAVIGASI ====================
+  window.openPanel = function (id) {
+    document.getElementById("menuGrid").style.display = "none";
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelector(".main").scrollTop = 0;
+  };
+
+  window.goBack = function () {
+    document.getElementById("menuGrid").style.display = "grid";
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  };
+
+  window.toggleSidebar = function () {
+    document.getElementById("sidebar").classList.toggle("active");
+  };
+
+  window.resetLog = function () {
+    document.getElementById("logTable").innerHTML = "";
+    alert("Log tampilan berhasil direset (hanya lokal).");
+  };
+
+  window.downloadExcel = function () {
+    let tableElem = document.querySelector("table");
+    if (!tableElem) return;
+    let cloneTable = tableElem.cloneNode(true);
+    let htmlContent = `<html><head><meta charset="UTF-8"></head><body>${cloneTable.outerHTML}</body></html>`;
+    const blob = new Blob([htmlContent], { type: "application/vnd.ms-excel" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "farmsense_log.xls";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  window.logout = function () {
+    if (manualModeListener) manualModeListener.off();
+    firebase.auth().signOut().then(() => location.reload());
+  };
+
+  // ==================== JAM DIGITAL ====================
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById("jam").innerHTML = now.toLocaleTimeString();
+    document.getElementById("tanggal").innerHTML = now.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+  }, 1000);
+};
+</script>
+</body>
+</html>
